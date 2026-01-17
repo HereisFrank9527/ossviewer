@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSSViewer - 阿里云OSS管理工具</title>
+    <link rel="stylesheet" href="/main.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="logo">
+                <h1>OSSViewer</h1>
+            </div>
+            <div class="header-controls">
+                <button id="settings-btn" class="btn btn-secondary">设置</button>
+                <button id="refresh-btn" class="btn btn-primary">刷新</button>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <div class="profile-section">
+                    <h3>当前配置档案</h3>
+                    <select id="profile-selector" class="form-control">
+                        <option value="">加载中...</option>
+                    </select>
+                    <div class="profile-actions">
+                        <button id="add-profile-btn" class="btn btn-small">添加</button>
+                        <button id="remove-profile-btn" class="btn btn-small btn-danger">删除</button>
+                        <button id="set-default-btn" class="btn btn-small btn-primary">设为默认</button>
+                    </div>
+                </div>
+
+                <div class="storage-info">
+                    <h3>存储信息</h3>
+                    <div id="storage-info-content">
+                        <p>未连接</p>
+                    </div>
+                    <button id="test-connection-btn" class="btn btn-small btn-success">测试连接</button>
+                </div>
+
+                <div class="navigation">
+                    <h3>导航</h3>
+                    <ul>
+                        <li><a href="#" data-view="objects" class="nav-link active">对象列表</a></li>
+                        <li><a href="#" data-view="upload" class="nav-link">上传文件</a></li>
+                        <li><a href="#" data-view="settings" class="nav-link">设置</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- 内容区域 -->
+            <section class="content">
+                <!-- 对象列表视图 -->
+                <div id="objects-view" class="view active">
+                    <div class="view-header">
+                        <h2>对象列表</h2>
+                        <div class="path-navigation">
+                            <span id="current-path">/</span>
+                        </div>
+                        <div class="view-controls">
+                            <input type="text" id="prefix-input" placeholder="输入前缀过滤..." class="form-control">
+                            <button id="filter-btn" class="btn btn-secondary">过滤</button>
+                            <button id="upload-btn" class="btn btn-primary">上传文件</button>
+                        </div>
+                    </div>
+                    
+                    <div class="objects-table-container">
+                        <table class="objects-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all"></th>
+                                    <th>名称</th>
+                                    <th>大小</th>
+                                    <th>修改时间</th>
+                                    <th>类型</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="objects-tbody">
+                                <tr>
+                                    <td colspan="6" class="loading">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 批量操作栏 -->
+                    <div id="batch-actions" class="batch-actions" style="display: none;">
+                        <span id="selected-count">已选择 0 个项目</span>
+                        <div class="batch-buttons">
+                            <button id="batch-download-btn" class="btn btn-primary">批量下载</button>
+                            <button id="batch-delete-btn" class="btn btn-danger">批量删除</button>
+                            <button id="batch-cancel-btn" class="btn btn-secondary">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 上传文件视图 -->
+                <div id="upload-view" class="view">
+                    <div class="view-header">
+                        <h2>上传文件</h2>
+                    </div>
+                    
+                    <div class="upload-area">
+                        <div class="upload-zone" id="upload-zone">
+                            <div class="upload-content">
+                                <div class="upload-icon">📁</div>
+                                <p>拖拽文件到此处或点击选择文件</p>
+                                <input type="file" id="file-input" multiple style="display: none;">
+                                <button id="select-files-btn" class="btn btn-primary">选择文件</button>
+                            </div>
+                        </div>
+                        
+                        <div class="upload-progress" id="upload-progress" style="display: none;">
+                            <h3>上传进度</h3>
+                            <div id="upload-files-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置视图 -->
+                <div id="settings-view" class="view">
+                    <div class="view-header">
+                        <h2>设置</h2>
+                    </div>
+                    
+                    <div class="settings-content">
+                        <div class="settings-section">
+                            <h3>阿里云OSS配置</h3>
+                            <form id="config-form">
+                                <div class="form-group">
+                                    <label for="access-key-id">AccessKey ID:</label>
+                                    <input type="text" id="access-key-id" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="access-key-secret">AccessKey Secret:</label>
+                                    <input type="password" id="access-key-secret" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="endpoint">Endpoint:</label>
+                                    <input type="text" id="endpoint" class="form-control" placeholder="https://oss-cn-hangzhou.aliyuncs.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bucket-name">Bucket Name:</label>
+                                    <input type="text" id="bucket-name" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="security-token">Security Token (可选):</label>
+                                    <input type="text" id="security-token" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="region">Region (可选):</label>
+                                    <input type="text" id="region" class="form-control">
+                                </div>
+                                <div class="form-buttons">
+                                    <button type="submit" class="btn btn-primary">保存配置</button>
+                                    <button type="button" id="test-config-btn" class="btn btn-success">测试连接</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">标题</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button id="modal-confirm" class="btn btn-primary">确定</button>
+                <button id="modal-cancel" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知 -->
+    <div id="notifications" class="notifications"></div>
+
+    <!-- 进度条 -->
+    <div id="progress-overlay" class="progress-overlay" style="display: none;">
+        <div class="progress-content">
+            <div class="spinner"></div>
+            <p id="progress-text">处理中...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/main.js"></script>
+</body>
+</html>

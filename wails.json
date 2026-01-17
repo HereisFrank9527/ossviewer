@@ -1,0 +1,21 @@
+{
+  "name": "ossviewer",
+  "build": {
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "",
+    "frontendDir": "frontend",
+    "backendDir": ".",
+    "buildTags": []
+  },
+  "wailsjs": {
+    "type": "module"
+  },
+  "info": {
+    "company": "OSSViewer",
+    "product": "OSSViewer",
+    "description": "阿里云OSS管理工具",
+    "copyright": "Copyright © 2024 OSSViewer",
+    "website": "https://github.com/your-org/ossviewer",
+    "version": "1.0.0"
+  }
+}
